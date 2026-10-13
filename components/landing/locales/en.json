@@ -23,12 +23,14 @@
   },
   "more": "Learn more",
   "challenge": {
-    "desc": "Same theme, same stage. Artists take on each other’s videos\nand grow together through expert and user feedback.",
-    "tags": ["New challenge every month", "Ranking & voting", "Expert judging"],
+    "desc": "When a new theme drops, join in with a one-minute short video.\nLikes and views decide the ranking, and top rankers earn rewards.",
+    "tags": ["Themed challenges", "Likes & views ranking", "Ticket rewards for top rankers"],
+    "status": { "UPCOMING":  "Coming up", "ONGOING":  "Live", "ENDED":  "Ended" },
+    "reelCount": "{{count}} entries",
     "feats": [
-      { "title": "Themed challenges", "desc": "Missions by dance·vocal·rap category" },
-      { "title": "Feedback battle", "desc": "Live comments on entrants’ videos" },
-      { "title": "Audition link", "desc": "Top entrants recommended to GODITION" }
+      { "title": "1-minute shorts", "desc": "Shoot or pick from your album, then choose your own thumbnail" },
+      { "title": "Live ranking", "desc": "A reels feed where rankings shift with likes and views" },
+      { "title": "Ranking rewards", "desc": "Tickets for top entrants when the challenge ends" }
     ]
   },
   "audition": {

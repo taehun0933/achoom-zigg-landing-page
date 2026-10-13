@@ -7,7 +7,7 @@ import {
   useCallback,
   type RefObject,
 } from "react";
-import { LINKS, type BannerDto } from "./data";
+import { LINKS, type BannerDto, type ChallengeBannerDto } from "./data";
 import { useT } from "./i18n";
 
 /* ============================================================
@@ -190,20 +190,20 @@ export function Kinetic({ w1, w2 }: { w1: string; w2: string }) {
    NOTICE CAROUSEL — banner images from /api/v0/notices/banners
    (모든 배너를 풀카드 슬라이드로 노출)
    ============================================================ */
-export function NoticeCarousel({ banners }: { banners: BannerDto[] }) {
-  const t = useT();
+/**
+ * 양끝에 clone 을 둔 무한 가로 슬라이드 상태 (공지·챌린지 캐러셀 공용).
+ * 트랙은 [마지막 clone, ...items, 첫 clone] 이고 실제 0번은 위치 1번.
+ */
+function useLoopCarousel<T>(items: T[]) {
   const [paused, setPaused] = useState(false);
-  // 양끝에 clone 을 둔 무한 슬라이드. 실제 배너 0번은 트랙 위치 1번에 위치.
   const [pos, setPos] = useState(1);
   const [anim, setAnim] = useState(true);
   // 전환 중에는 입력을 잠가 clone 범위를 넘어 빈 슬라이드로 가는 것을 방지
   const lock = useRef(false);
-  const ref = useReveal();
 
-  const n = banners.length;
+  const n = items.length;
   const realIdx = n > 0 ? ((((pos - 1) % n) + n) % n) : 0;
-  // [마지막 clone, ...전체, 첫 clone]
-  const slides = n > 0 ? [banners[n - 1], ...banners, banners[0]] : [];
+  const slides = n > 0 ? [items[n - 1], ...items, items[0]] : [];
 
   const step = useCallback((next: number | ((p: number) => number)) => {
     if (lock.current) return;
@@ -251,6 +251,20 @@ export function NoticeCarousel({ banners }: { banners: BannerDto[] }) {
     return () => cancelAnimationFrame(id);
   }, [anim]);
 
+  const trackStyle = {
+    transform: `translateX(-${pos * 100}%)`,
+    transition: anim ? undefined : "none",
+  };
+
+  return { n, realIdx, slides, move, goReal, setPaused, trackStyle };
+}
+
+export function NoticeCarousel({ banners }: { banners: BannerDto[] }) {
+  const t = useT();
+  const ref = useReveal();
+  const { n, realIdx, slides, move, goReal, setPaused, trackStyle } =
+    useLoopCarousel(banners);
+
   return (
     <section className="notice" ref={ref}>
       <div className="wrap">
@@ -287,13 +301,7 @@ export function NoticeCarousel({ banners }: { banners: BannerDto[] }) {
           ) : (
             <>
               <div className="nc-card">
-                <div
-                  className="nc-track"
-                  style={{
-                    transform: `translateX(-${pos * 100}%)`,
-                    transition: anim ? undefined : "none",
-                  }}
-                >
+                <div className="nc-track" style={trackStyle}>
                   {slides.map((b, i) => (
                     <BannerSlide key={i} banner={b} />
                   ))}
@@ -383,6 +391,90 @@ export function AuditionBanners({ banners }: { banners: BannerDto[] }) {
           );
         })}
       </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   CHALLENGE carousel — /api/v1/challenges/banners
+   공지 캐러셀과 같은 한 장씩 넘기는 슬라이드. 배너는 앱과 같은 16:5.
+   ============================================================ */
+
+/** 백엔드 LocalDateTime 은 UTC 벽시계 — "Z" 를 붙여 파싱 */
+function fmtDate(iso: string) {
+  const d = new Date(iso.endsWith("Z") ? iso : iso + "Z");
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const dd = String(d.getDate()).padStart(2, "0");
+  return `${d.getFullYear()}.${mm}.${dd}`;
+}
+
+export function ChallengeCarousel({
+  banners,
+}: {
+  banners: ChallengeBannerDto[];
+}) {
+  const t = useT();
+  const { n, realIdx, slides, move, goReal, setPaused, trackStyle } =
+    useLoopCarousel(banners);
+
+  return (
+    <div
+      className="nc-stage chl-carousel"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+    >
+      <div className="nc-card">
+        <div className="nc-track" style={trackStyle}>
+          {slides.map((c, i) => (
+            <div key={i} className="nc-slide chl-slide">
+              <div className="chl-slide-img">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={c.bannerImageUrl} alt={c.title} />
+              </div>
+              <div className="chl-slide-body">
+                <span className={"chl-status " + c.status.toLowerCase()}>
+                  {t.challenge.status[c.status]}
+                </span>
+                <b>{c.title}</b>
+                <span className="chl-slide-meta">
+                  {fmtDate(c.startAt)} – {fmtDate(c.endAt)}
+                  {c.reelCount > 0 &&
+                    ` · ${t.challenge.reelCount.replace(
+                      "{{count}}",
+                      c.reelCount.toLocaleString("en-US")
+                    )}`}
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+      {n > 1 && (
+        <div className="nc-controls">
+          <div className="nc-dots">
+            {banners.map((c, i) => (
+              <b
+                key={c.id}
+                className={i === realIdx ? "on" : ""}
+                onClick={() => goReal(i)}
+              />
+            ))}
+          </div>
+          <div className="chl-controls-right">
+            <span className="nc-date">
+              {realIdx + 1} / {n}
+            </span>
+            <div className="nc-arrows">
+              <button onClick={() => move(-1)} aria-label="이전">
+                ‹
+              </button>
+              <button onClick={() => move(1)} aria-label="다음">
+                ›
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

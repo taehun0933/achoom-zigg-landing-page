@@ -7,11 +7,13 @@ import {
   Kinetic,
   NoticeCarousel,
   AuditionBanners,
+  ChallengeCarousel,
 } from "./shared";
 import {
   KEYFUNC_IMAGES,
   LINKS,
   type BannerDto,
+  type ChallengeBannerDto,
   type PublicStats,
   type Tab,
 } from "./data";
@@ -25,9 +27,11 @@ function fmt(n: number | null | undefined) {
 /* ---------------- MAIN ---------------- */
 export function MainPage({
   banners,
+  challengeBanners,
   go,
 }: {
   banners: BannerDto[];
+  challengeBanners: ChallengeBannerDto[];
   go: (t: Tab) => void;
 }) {
   const t = useT();
@@ -175,7 +179,7 @@ export function MainPage({
         </div>
       </section>
 
-      <ChallengeTeaser />
+      <ChallengeTeaser banners={challengeBanners} />
       <Footer go={go} />
     </div>
   );
@@ -342,14 +346,18 @@ export function TeamSpacePage({ go }: { go?: (t: Tab) => void }) {
 }
 
 /* ---------------- CHALLENGE teaser ---------------- */
-export function ChallengeTeaser() {
+export function ChallengeTeaser({
+  banners,
+}: {
+  banners: ChallengeBannerDto[];
+}) {
   const t = useT();
   const ref = useReveal();
   return (
     <section className="chl" id="challenge" ref={ref}>
       <div className="wrap">
         <div className="chl-inner reveal">
-          <span className="soon-pill">◆ COMING SOON</span>
+          <span className="soon-pill">◆ {t.teamspace.keyFunction}</span>
           <h2>
             ZIGG <span className="g">CHALLENGE</span>
           </h2>
@@ -370,6 +378,8 @@ export function ChallengeTeaser() {
             ))}
           </div>
         </div>
+        {/* 챌린지 배너 — ZIGG 소식처럼 한 장씩 넘기는 캐러셀 */}
+        {banners.length > 0 && <ChallengeCarousel banners={banners} />}
       </div>
     </section>
   );
@@ -405,11 +415,20 @@ export function Footer({ go }: { go?: (t: Tab) => void }) {
             <a onClick={() => go?.("main")}>{t.nav.main}</a>
             <a onClick={() => go?.("audition")}>Audition</a>
             <a onClick={() => go?.("teamspace")}>Team Space</a>
-            <a>
-              Challenge{" "}
-              <span style={{ color: "var(--violet-soft)", fontSize: 11 }}>
-                SOON
-              </span>
+            <a
+              onClick={() => {
+                go?.("main");
+                // 메인 렌더 후 챌린지 섹션으로 스크롤
+                requestAnimationFrame(() =>
+                  requestAnimationFrame(() =>
+                    document
+                      .getElementById("challenge")
+                      ?.scrollIntoView({ behavior: "smooth", block: "start" })
+                  )
+                );
+              }}
+            >
+              Challenge
             </a>
           </div>
           <div className="ft-col">

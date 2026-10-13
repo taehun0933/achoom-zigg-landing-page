@@ -3,7 +3,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { MainPage, AuditionPage, TeamSpacePage } from "./pages";
 import { DownloadCTA } from "./shared";
-import { type BannerDto, type PublicStats, type Tab } from "./data";
+import {
+  type BannerDto,
+  type ChallengeBannerDto,
+  type PublicStats,
+  type Tab,
+} from "./data";
 import { LangProvider, useLang } from "./i18n";
 
 function LangToggle() {
@@ -29,9 +34,11 @@ function LangToggle() {
 function LandingInner({
   banners,
   stats,
+  challengeBanners,
 }: {
   banners: BannerDto[];
   stats: PublicStats | null;
+  challengeBanners: ChallengeBannerDto[];
 }) {
   const { t } = useLang();
   const [tab, setTab] = useState<Tab>("main");
@@ -97,7 +104,7 @@ function LandingInner({
               {x.label}
             </button>
           ))}
-          <button className="nav-pill soon" onClick={goChallenge}>
+          <button className="nav-pill" onClick={goChallenge}>
             CHALLENGE
           </button>
         </nav>
@@ -115,7 +122,13 @@ function LandingInner({
         </button>
       </header>
 
-      {tab === "main" && <MainPage banners={banners} go={go} />}
+      {tab === "main" && (
+        <MainPage
+          banners={banners}
+          challengeBanners={challengeBanners}
+          go={go}
+        />
+      )}
       {tab === "audition" && (
         <AuditionPage banners={auditionBanners} stats={stats} go={go} />
       )}
@@ -127,6 +140,7 @@ function LandingInner({
 export default function Landing(props: {
   banners: BannerDto[];
   stats: PublicStats | null;
+  challengeBanners: ChallengeBannerDto[];
 }) {
   return (
     <LangProvider>

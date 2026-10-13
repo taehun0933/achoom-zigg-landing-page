@@ -13,6 +13,17 @@ export interface BannerDto {
   bannerImage: BannerImage;
 }
 
+/** /api/v1/challenges/banners item shape (startAt/endAt 은 UTC 벽시계) */
+export interface ChallengeBannerDto {
+  id: number;
+  title: string;
+  bannerImageUrl: string;
+  startAt: string;
+  endAt: string;
+  status: "UPCOMING" | "ONGOING" | "ENDED";
+  reelCount: number;
+}
+
 /** /api/v1/stats/public shape */
 export interface PublicStats {
   statDate: string;

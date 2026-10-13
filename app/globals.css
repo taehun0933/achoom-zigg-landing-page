@@ -1543,3 +1543,88 @@ a.nc-slide {
     max-width: none; /* 모바일은 풀폭, 높이는 9:5.16 비율로 자동 */
   }
 }
+
+/* ============================================================
+   CHALLENGE carousel — /api/v1/challenges/banners (nc-* 캐러셀 재사용)
+   ============================================================ */
+.chl-carousel {
+  margin-top: 64px;
+}
+/* 배너(16:5) + 정보 줄이라 공지 카드 비율 대신 내용 높이를 따른다 */
+.chl-carousel .nc-card {
+  aspect-ratio: auto;
+}
+.chl-slide {
+  display: flex;
+  flex-direction: column;
+  height: auto;
+}
+.chl-slide-img {
+  position: relative;
+  aspect-ratio: 16 / 5;
+}
+.chl-slide-img img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.chl-slide-body {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 24px;
+  text-align: left;
+}
+.chl-slide-body b {
+  flex: 1;
+  min-width: 0;
+  font-size: 17px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chl-slide-meta {
+  flex: none;
+  font-size: 13.5px;
+  color: var(--tx-3);
+}
+.chl-status {
+  flex: none;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--tx-3);
+}
+.chl-status.ongoing {
+  background: rgba(138, 56, 245, 0.85);
+  color: #fff;
+}
+.chl-carousel .nc-controls {
+  max-width: 980px;
+  margin-inline: auto;
+}
+.chl-controls-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+@media (max-width: 640px) {
+  .chl-slide-body {
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    padding: 14px 16px;
+  }
+  .chl-slide-body b {
+    flex-basis: calc(100% - 90px);
+    font-size: 15px;
+  }
+  .chl-slide-meta {
+    flex-basis: 100%;
+  }
+}
