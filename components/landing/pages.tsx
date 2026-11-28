@@ -10,6 +10,12 @@ import {
   ChallengeCarousel,
 } from "./shared";
 import {
+  PhotoWall,
+  AuditionStories,
+  TeamSpaceDemo,
+  DownloadBand,
+} from "./sections";
+import {
   KEYFUNC_IMAGES,
   LINKS,
   type BannerDto,
@@ -38,76 +44,38 @@ export function MainPage({
   const ref = useReveal();
   return (
     <div className="page" ref={ref}>
-      {/* HERO */}
-      <section className="hero">
-        <div className="hero-bigz">ZIGG</div>
-        <div className="hero-grid">
-          <div className="hero-copy">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="zmark" src="/landing/zigg-icon.webp" alt="ZIGG" />
-            <div className="kick">{t.hero.kick}</div>
-            <h1>
-              {t.hero.h1Lead}
-              <br />
-              <span className="accent">{t.hero.h1Accent}</span>
-              {t.hero.h1Tail}
-            </h1>
-            <p className="sub">{nl2br(t.hero.sub)}</p>
-            <div className="hero-tags">
-              <button className="tag" onClick={() => go("teamspace")}>
-                TEAM SPACE
-              </button>
-              <button className="tag" onClick={() => go("audition")}>
-                AUDITION
-              </button>
-              <button
-                className="tag"
-                onClick={() =>
-                  document
-                    .getElementById("challenge")
-                    ?.scrollIntoView({ behavior: "smooth", block: "start" })
-                }
-              >
-                CHALLENGE
-              </button>
-            </div>
-          </div>
-
-          <div style={{ position: "relative" }}>
-            <div className="hero-photo">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/landing/hero-studio.webp"
-                alt="ZIGG x GODITION"
-              />
-            </div>
-            {t.feedback.map((f, i) => (
-              <div
-                key={i}
-                className="fb-float"
-                style={{
-                  left: i === 0 ? "-60px" : "auto",
-                  right: i === 0 ? "auto" : i === 1 ? "-50px" : "-20px",
-                  top: i === 0 ? "58%" : i === 1 ? "40%" : "auto",
-                  bottom: i === 2 ? "4%" : "auto",
-                }}
-              >
-                <div
-                  className="fb"
-                  style={{
-                    animation: `bob ${5 + i * 0.5}s ease-in-out ${
-                      i * 0.5
-                    }s infinite`,
-                  }}
-                >
-                  <div className="meta">
-                    <span className="t">{f.t}</span>
-                    <span className="who">{f.who}</span>
-                  </div>
-                  <div className="msg">{f.msg}</div>
-                </div>
-              </div>
-            ))}
+      {/* HERO — 연습 사진 벽 + 보라 오버레이 */}
+      <section className="hero hero-wall">
+        <PhotoWall />
+        <div className="hero-wall-shade" />
+        <div className="hero-wall-copy">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="zmark" src="/landing/zigg-icon.webp" alt="ZIGG" />
+          <div className="kick">{t.hero.kick}</div>
+          <h1>
+            {t.hero.h1Lead}
+            <br />
+            <span className="accent">{t.hero.h1Accent}</span>
+            {t.hero.h1Tail}
+          </h1>
+          <p className="sub">{nl2br(t.hero.sub)}</p>
+          <div className="hero-tags">
+            <button className="tag" onClick={() => go("teamspace")}>
+              TEAM SPACE
+            </button>
+            <button className="tag" onClick={() => go("audition")}>
+              AUDITION
+            </button>
+            <button
+              className="tag"
+              onClick={() =>
+                document
+                  .getElementById("challenge")
+                  ?.scrollIntoView({ behavior: "smooth", block: "start" })
+              }
+            >
+              CHALLENGE
+            </button>
           </div>
         </div>
       </section>
@@ -117,69 +85,33 @@ export function MainPage({
       {/* NOTICE (API) — directly below hero */}
       <NoticeCarousel banners={banners} />
 
-      {/* SERVICE */}
-      <section className="svc">
+      {/* SERVICE — 가운데 정렬 소개 */}
+      <section className="svc svc-center">
         <div className="wrap">
-          <div
-            className="section-label reveal"
-            style={{ display: "block", textAlign: "center", marginBottom: 60 }}
-          >
-            SERVICE
-          </div>
-          <div className="svc-grid">
-            <div className="svc-icon reveal">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/landing/zigg-icon.webp" alt="ZIGG" />
-            </div>
-            <div>
-              <div className="section-label reveal">{t.service.eyebrow}</div>
-              <h2 className="reveal">
-                <b>ZIGG</b>
-                {nl2br(t.service.h2Rest)}
-              </h2>
-              <p className="hl reveal">{t.service.p1}</p>
-              <p className="reveal">
-                {t.service.p2pre}
-                <span className="b">{t.service.p2strong}</span>
-                {t.service.p2post}
-              </p>
-              <p className="reveal">
-                <span className="blue">{t.service.p3}</span>
-              </p>
-            </div>
-          </div>
+          <div className="section-label reveal">{t.service.eyebrow}</div>
+          <h2 className="reveal">{nl2br(t.service.title)}</h2>
+          <p className="hl reveal">{t.service.lead}</p>
+          <p className="reveal">{nl2br(t.service.body)}</p>
+          <p className="reveal">
+            <span className="blue">{t.service.p3}</span>
+          </p>
         </div>
       </section>
 
-      {/* cross-link to audition / team space */}
-      <section className="section tight">
-        <div className="wrap" style={{ textAlign: "center" }}>
-          <div
-            className="section-label reveal"
-            style={{ display: "block", marginBottom: 28 }}
-          >
-            {t.more}
-          </div>
-          <div
-            className="reveal"
-            style={{
-              display: "flex",
-              gap: 14,
-              justifyContent: "center",
-              flexWrap: "wrap",
-            }}
-          >
-            <button className="tag lg" onClick={() => go("audition")}>
-              AUDITION →
-            </button>
-            <button className="tag lg" onClick={() => go("teamspace")}>
-              TEAM SPACE →
-            </button>
-          </div>
+      <section className="section">
+        <div className="wrap">
+          <AuditionStories onMore={() => go("audition")} />
+        </div>
+      </section>
+
+      <section className="section tsd-section">
+        <div className="wrap">
+          <TeamSpaceDemo onMore={() => go("teamspace")} />
         </div>
       </section>
 
       <ChallengeTeaser banners={challengeBanners} />
+      <DownloadBand />
       <Footer go={go} />
     </div>
   );
@@ -227,10 +159,20 @@ export function AuditionPage({
               <div className="as-d">{t.audition.audDesc}</div>
             </div>
           </div>
+          {stats?.statDate && (
+            <p className="aud-asof">
+              {t.asOf.replace("{{date}}", stats.statDate.replaceAll("-", "."))}
+            </p>
+          )}
+
+          <div className="aud-stories">
+            <AuditionStories />
+          </div>
         </div>
       </section>
 
       <Marquee blue />
+      <DownloadBand />
       <Footer go={go} />
     </div>
   );
@@ -253,65 +195,12 @@ export function TeamSpacePage({ go }: { go?: (t: Tab) => void }) {
               style={{ width: 56, margin: "0 auto 22px" }}
             />
             <Kinetic w1="TEAM SPACE" w2="ZIGG" />
+            <div className="ph-sub reveal">{t.tsDemo.title}</div>
           </div>
 
-          {/* SPACE — 멤버 초대 */}
+          {/* 스페이스·장면 댓글·팀원 피드백·히스토리 데모 */}
           <div className="ts-block">
-            <div className="tb-head reveal">
-              <div className="lbl">{t.teamspace.spaceLabel}</div>
-              <div className="dsc">{t.teamspace.spaceDesc}</div>
-            </div>
-            <div className="ts-space">
-              <div className="reveal" style={{ maxWidth: 300, margin: "0 auto" }}>
-                <div className="phone" style={{ width: 280 }}>
-                  <div className="notch" />
-                  <div className="phone-screen" style={{ background: "#fff" }}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src="/images/spaceMemberInvite.webp"
-                      alt="space member invite"
-                      style={{ objectPosition: "top" }}
-                    />
-                  </div>
-                </div>
-              </div>
-              <div className="ts-annot">
-                {t.teamspace.spaceAnnots.map((a, i) => (
-                  <div className="an" key={i}>
-                    <b>{a.title}</b>
-                    <span>{a.desc}</span>
-                  </div>
-                ))}
-                <div className="player reveal">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/landing/teamspace-1.webp" alt="fullscreen feedback" />
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* HISTORY — 연습 영상 업로드/피드백 */}
-          <div className="ts-block">
-            <div className="tb-head reveal">
-              <div className="lbl">{t.teamspace.historyLabel}</div>
-              <div className="dsc">{t.teamspace.historyDesc}</div>
-            </div>
-            <div className="ts-history">
-              <div className="reveal">
-                <div className="player">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/landing/teamspace-2.webp" alt="history detail" />
-                </div>
-              </div>
-              <div className="ts-annot">
-                {t.teamspace.historyAnnots.map((a, i) => (
-                  <div className="an" key={i}>
-                    <b>{a.title}</b>
-                    <span>{a.desc}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
+            <TeamSpaceDemo full />
           </div>
 
           {/* KEY FUNCTION */}
@@ -340,6 +229,7 @@ export function TeamSpacePage({ go }: { go?: (t: Tab) => void }) {
         </div>
       </section>
 
+      <DownloadBand />
       <Footer go={go} />
     </div>
   );

@@ -1,5 +1,8 @@
 {
-  "nav": { "main": "Main", "download": "Download" },
+  "nav": {
+    "main": "Main",
+    "download": "Download"
+  },
   "hero": {
     "kick": "Performing Arts Assistant ‘ZIGG’",
     "h1Lead": "Every moment of the stage,",
@@ -14,23 +17,38 @@
   },
   "service": {
     "eyebrow": "From A to Z of entertainment",
-    "h2Rest": " fixes the friction you used to feel\nwith messenger apps in the performing arts.",
-    "p1": "Built so you can review video feedback at a glance.",
-    "p2pre": "We turn the friction of giving and receiving feedback into ",
-    "p2strong": "a whole new experience",
-    "p2post": ".",
+    "title": "So more performing artists\ncan take the stage",
+    "lead": "Practice videos and feedback once buried in chats — now in one place.",
+    "body": "Collect your team’s practice records and leave notes right on the scene.\nThe practice you build together becomes prep for your next audition.",
     "p3": "Online audition links, expert feedback, and a community where users share info — all in one."
   },
   "more": "Learn more",
   "challenge": {
     "desc": "When a new theme drops, join in with a one-minute short video.\nLikes and views decide the ranking, and top rankers earn rewards.",
-    "tags": ["Themed challenges", "Likes & views ranking", "Ticket rewards for top rankers"],
-    "status": { "UPCOMING":  "Coming up", "ONGOING":  "Live", "ENDED":  "Ended" },
+    "tags": [
+      "Themed challenges",
+      "Likes & views ranking",
+      "Ticket rewards for top rankers"
+    ],
+    "status": {
+      "UPCOMING": "Coming up",
+      "ONGOING": "Live",
+      "ENDED": "Ended"
+    },
     "reelCount": "{{count}} entries",
     "feats": [
-      { "title": "1-minute shorts", "desc": "Shoot or pick from your album, then choose your own thumbnail" },
-      { "title": "Live ranking", "desc": "A reels feed where rankings shift with likes and views" },
-      { "title": "Ranking rewards", "desc": "Tickets for top entrants when the challenge ends" }
+      {
+        "title": "1-minute shorts",
+        "desc": "Shoot or pick from your album, then choose your own thumbnail"
+      },
+      {
+        "title": "Live ranking",
+        "desc": "A reels feed where rankings shift with likes and views"
+      },
+      {
+        "title": "Ranking rewards",
+        "desc": "Tickets for top entrants when the challenge ends"
+      }
     ]
   },
   "audition": {
@@ -92,12 +110,109 @@
     "legal": "Terms · Privacy Policy"
   },
   "feedback": [
-    { "t": "1:37", "who": "@everyone", "msg": "Tempo’s a touch fast! 🔥🔥" },
+    {
+      "t": "1:37",
+      "who": "@everyone",
+      "msg": "Tempo’s a touch fast! 🔥🔥"
+    },
     {
       "t": "1:37",
       "who": "@Jihoon",
       "msg": "The timing of the raise is off! Let’s count in our heads."
     },
-    { "t": "1:43", "who": "@Juhyeok", "msg": "Gotta dance it harder" }
-  ]
+    {
+      "t": "1:43",
+      "who": "@Juhyeok",
+      "msg": "Gotta dance it harder"
+    }
+  ],
+  "stories": {
+    "title": "Challenges taken with ZIGG × GODITION",
+    "desc": "First-round pass news from artists who opened new doors through online auditions.",
+    "badge": "Online audition · 1st round passed",
+    "view": "View announcement",
+    "items": [
+      {
+        "title": "HIGH UP",
+        "name": "Hannah L."
+      },
+      {
+        "title": "Private online audition",
+        "name": "Hera S."
+      },
+      {
+        "title": "SOURCE MUSIC",
+        "name": "Allison C."
+      }
+    ]
+  },
+  "tsDemo": {
+    "title": "Team practice, all in one place",
+    "create": {
+      "title": "Create a space",
+      "nameLabel": "Space name",
+      "name": "Showcase crew",
+      "scopeLabel": "Visibility",
+      "private": "Private",
+      "public": "Public",
+      "membersLabel": "Members",
+      "members": "Minseo, Jiwoo, Seoyun",
+      "add": "Add",
+      "link": "Create link"
+    },
+    "scene": {
+      "title": "Comment on the scene",
+      "desc": "Tap a comment and the video jumps to that exact moment.",
+      "markers": [
+        {
+          "t": "01:37",
+          "who": "Minseo",
+          "msg": "Let’s match the right-arm height."
+        },
+        {
+          "t": "02:04",
+          "who": "Jiwoo",
+          "msg": "Everyone step forward on this beat."
+        }
+      ]
+    },
+    "direct": {
+      "title": "Send feedback to teammates",
+      "desc": "Leave comments for the whole team or tag a specific member.",
+      "bubbles": [
+        {
+          "who": "Seoyun",
+          "msg": "Come in half a beat earlier after the turn!"
+        },
+        {
+          "who": "Jiwoo",
+          "msg": "Got it, I’ll match the beat next time!"
+        }
+      ]
+    },
+    "history": {
+      "title": "From past practice to today’s progress, in one place.",
+      "desc": "See practice videos and feedback by date and track how your team grows. No more digging through chats — pick up right where you left off.",
+      "exampleLabel": "Practice log example",
+      "items": [
+        {
+          "date": "Jul 9",
+          "title": "First choreography run"
+        },
+        {
+          "date": "Jul 12",
+          "title": "Formations & timing"
+        },
+        {
+          "date": "Jul 16",
+          "title": "Full run-through together"
+        }
+      ]
+    }
+  },
+  "download": {
+    "title": "Get started with ZIGG",
+    "desc": "Share practice videos with your team\nand apply to the auditions that fit you."
+  },
+  "asOf": "As of {{date}}"
 }
