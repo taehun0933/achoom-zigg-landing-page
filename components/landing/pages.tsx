@@ -24,6 +24,7 @@ import {
   type Tab,
 } from "./data";
 import { useT, nl2br } from "./i18n";
+import { BUSINESS, POLICY_LINKS } from "./business";
 
 function fmt(n: number | null | undefined) {
   if (n == null) return "—";
@@ -302,10 +303,17 @@ export function Footer({ go }: { go?: (t: Tab) => void }) {
         <div className="ft-cols">
           <div className="ft-col">
             <h5>Product</h5>
-            <a onClick={() => go?.("main")}>{t.nav.main}</a>
-            <a onClick={() => go?.("audition")}>Audition</a>
-            <a onClick={() => go?.("teamspace")}>Team Space</a>
+            <a href={go ? undefined : "/"} onClick={() => go?.("main")}>
+              {t.nav.main}
+            </a>
+            <a href={go ? undefined : "/"} onClick={() => go?.("audition")}>
+              Audition
+            </a>
+            <a href={go ? undefined : "/"} onClick={() => go?.("teamspace")}>
+              Team Space
+            </a>
             <a
+              href={go ? undefined : "/"}
               onClick={() => {
                 go?.("main");
                 // 메인 렌더 후 챌린지 섹션으로 스크롤
@@ -329,6 +337,14 @@ export function Footer({ go }: { go?: (t: Tab) => void }) {
             <a href={`mailto:${LINKS.contactEmail}`}>{LINKS.contactEmail}</a>
           </div>
           <div className="ft-col">
+            <h5>Support</h5>
+            {POLICY_LINKS.map((l) => (
+              <a key={l.href} href={l.href}>
+                {l.label}
+              </a>
+            ))}
+          </div>
+          <div className="ft-col">
             <h5>Follow</h5>
             <a href={LINKS.instagram} target="_blank" rel="noopener noreferrer">
               Instagram
@@ -339,9 +355,31 @@ export function Footer({ go }: { go?: (t: Tab) => void }) {
           </div>
         </div>
       </div>
+      {/* 사업자 정보 — 전자상거래법 표시 의무 (언어와 무관하게 한국어 고정) */}
+      <div className="wrap ft-biz">
+        <p>
+          <span>상호 {BUSINESS.companyName}</span>
+          <span>대표자 {BUSINESS.ceo}</span>
+          <span>사업자등록번호 {BUSINESS.bizNumber}</span>
+          {BUSINESS.mailOrderNumber && (
+            <span>통신판매업 신고번호 {BUSINESS.mailOrderNumber}</span>
+          )}
+        </p>
+        <p>
+          <span>주소 {BUSINESS.address}</span>
+          <span>고객센터 {BUSINESS.phone}</span>
+          <span>이메일 {BUSINESS.email}</span>
+        </p>
+      </div>
       <div className="wrap ft-base">
         <span>© 2025 ZIGG. All rights reserved.</span>
-        <span>{t.footer.legal}</span>
+        <span className="ft-legal">
+          {POLICY_LINKS.map((l) => (
+            <a key={l.href} href={l.href} className={l.strong ? "strong" : ""}>
+              {l.label}
+            </a>
+          ))}
+        </span>
       </div>
     </footer>
   );

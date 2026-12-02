@@ -1433,6 +1433,207 @@ a.nc-slide {
   gap: 12px;
 }
 
+.ft-biz {
+  margin-top: 44px;
+  color: var(--tx-dim);
+  font-size: 12.5px;
+  line-height: 1.8;
+}
+.ft-biz p {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 14px;
+}
+.ft-biz span + span::before {
+  content: "|";
+  margin-right: 14px;
+  opacity: 0.4;
+}
+.ft-biz + .ft-base {
+  margin-top: 22px;
+}
+.ft-legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.ft-legal a {
+  color: var(--tx-mut);
+  text-decoration: none;
+}
+.ft-legal a.strong {
+  color: var(--tx-2);
+  font-weight: 700;
+}
+.ft-legal a:hover {
+  color: #fff;
+}
+
+/* ============================================================
+   LEGAL / POLICY PAGES (/terms /privacy /refund /pricing)
+   ============================================================ */
+.legal {
+  background: var(--bg);
+  padding: 130px 0 90px;
+  min-height: 70vh;
+}
+.legal-wrap {
+  max-width: 860px;
+}
+.legal-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 34px;
+}
+.legal-tabs a {
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--tx-3);
+  font-size: 14px;
+  text-decoration: none;
+  transition: background 0.2s, color 0.2s;
+}
+.legal-tabs a:hover {
+  color: #fff;
+}
+.legal-tabs a.on {
+  background: var(--violet);
+  border-color: var(--violet);
+  color: #fff;
+  font-weight: 700;
+}
+.legal h1 {
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--tx);
+}
+.legal-updated {
+  margin-top: 10px;
+  color: var(--tx-dim);
+  font-size: 14px;
+}
+.legal-body {
+  margin-top: 36px;
+  color: var(--tx-2);
+  font-size: 15.5px;
+  line-height: 1.85;
+}
+.legal-body h2 {
+  margin: 38px 0 12px;
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--tx);
+}
+.legal-body h3 {
+  margin: 22px 0 8px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--tx);
+}
+.legal-body p {
+  margin: 8px 0;
+}
+.legal-body ol,
+.legal-body ul {
+  margin: 8px 0;
+  padding-left: 22px;
+}
+.legal-body ol {
+  list-style: decimal;
+}
+.legal-body ul {
+  list-style: disc;
+}
+.legal-body li {
+  margin: 4px 0;
+}
+.legal-body a {
+  color: var(--violet-soft);
+}
+.legal-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+  font-size: 14.5px;
+}
+.legal-table th,
+.legal-table td {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 10px 12px;
+  text-align: left;
+  vertical-align: top;
+}
+.legal-table th {
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--tx);
+  font-weight: 700;
+}
+.legal-scroll {
+  overflow-x: auto;
+}
+.price-group {
+  margin-top: 34px;
+}
+.price-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-top: 14px;
+}
+.price-card {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  padding: 22px 20px;
+  background: rgba(255, 255, 255, 0.03);
+}
+.price-card b {
+  display: block;
+  color: var(--tx);
+  font-size: 16px;
+}
+.price-card span {
+  display: block;
+  margin-top: 4px;
+  color: var(--tx-mut);
+  font-size: 13.5px;
+}
+.price-card strong {
+  display: block;
+  margin-top: 16px;
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--tx);
+}
+.legal-note {
+  margin-top: 30px;
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: rgba(138, 56, 245, 0.1);
+  border: 1px solid rgba(138, 56, 245, 0.25);
+  font-size: 14.5px;
+}
+
+@media (max-width: 640px) {
+  .legal {
+    padding: 100px 0 60px;
+  }
+  .legal-wrap {
+    padding: 0 16px;
+  }
+  .legal h1 {
+    font-size: 26px;
+  }
+  .price-grid {
+    grid-template-columns: 1fr;
+  }
+  .ft-biz span + span::before {
+    display: none;
+  }
+}
+
 /* ============================================================
    RESPONSIVE
    ============================================================ */
