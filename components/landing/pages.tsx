@@ -82,6 +82,10 @@ export function MainPage({
               CHALLENGE
             </button>
           </div>
+          {/* 웹에서 바로 오디션 지원 (비회원은 로그인·가입 후 지원서로) */}
+          <a className="w-hero-apply" href="/auditions">
+            오디션 지원하러 가기 →
+          </a>
         </div>
       </section>
 
