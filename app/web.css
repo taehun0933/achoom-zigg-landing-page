@@ -404,8 +404,8 @@
 }
 .w-aud-dday {
   position: absolute;
-  top: 12px;
-  left: 12px;
+  right: 12px;
+  bottom: 12px;
   padding: 4px 10px;
   border-radius: 999px;
   background: rgba(6, 4, 16, 0.75);
