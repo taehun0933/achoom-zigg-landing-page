@@ -46,7 +46,10 @@
 }
 
 .w-main {
-  background: var(--bg);
+  /* ZIGG 기본 배경: 보라 상단 + 하늘색 은은한 빛 (랜딩 오디션 섹션 톤) */
+  background:
+    radial-gradient(70% 45% at 85% 10%, rgba(50, 173, 230, 0.16) 0%, transparent 70%),
+    radial-gradient(120% 70% at 50% 0%, #2a1670 0%, #140c3a 45%, #0a0719 85%);
   padding: 120px 0 90px;
   min-height: 80vh;
 }
@@ -1055,4 +1058,28 @@
 .w-hero-apply:hover {
   transform: translateY(-2px);
   box-shadow: 0 18px 46px -10px var(--accent);
+}
+
+/* 로그인 안내 배너 (비회원이 지원하러 왔을 때) */
+.w-join-note {
+  margin: 0 0 18px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(50, 173, 230, 0.12);
+  border: 1px solid rgba(50, 173, 230, 0.35);
+  color: var(--tx);
+  font-size: 14px;
+  line-height: 1.55;
+}
+/* 앱 구매 안내 */
+.w-app-buy {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.w-app-buy img {
+  height: 40px;
+  width: auto;
+  display: block;
 }

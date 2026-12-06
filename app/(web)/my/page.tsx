@@ -85,7 +85,7 @@ function TicketSection() {
     <section className="w-card">
       <div className="w-sec-row">
         <h2 className="w-sec">내 티켓</h2>
-        <a className="w-btn primary sm" href="/tickets">티켓 구매</a>
+        <a className="w-btn primary sm" href="/tickets">티켓 안내</a>
       </div>
       <div className="w-balance inner">
         <div><span>실버 티켓</span><b>{remain ? `${remain.silverTicketAmount}장` : "—"}</b></div>

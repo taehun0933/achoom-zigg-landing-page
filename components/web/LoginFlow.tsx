@@ -137,6 +137,12 @@ export default function LoginFlow({
         ) : (
           <>
             <h1 className="w-title">로그인 · 회원가입</h1>
+            {next.startsWith("/auditions") && (
+              <p className="w-join-note">
+                오디션 지원은 ZIGG 회원만 할 수 있어요. 아래에서 로그인하거나, 처음이라면 바로 회원가입해 주세요.
+                앱 설치 없이 웹에서 가입하고 지원까지 끝낼 수 있어요.
+              </p>
+            )}
             <p className="w-sub">
               ZIGG 앱 계정 그대로 로그인돼요.
               <br />

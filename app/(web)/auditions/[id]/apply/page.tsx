@@ -428,7 +428,7 @@ function ApplyForm({
           <span>보유 실버 티켓 <b>{silver}장</b>{need > 0 && <> · 필요 <b>{need}장</b></>}</span>
           {shortage ? (
             <a className="w-btn primary sm" href={`/tickets?next=${encodeURIComponent(`/auditions/${audition.id}/apply`)}`}>
-              티켓 구매하기
+              티켓 안내 (앱에서 구매)
             </a>
           ) : (
             <a className="w-link" href="/tickets">티켓 안내</a>

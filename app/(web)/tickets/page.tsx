@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { PRODUCTS, type Product } from "@/components/landing/business";
+import { LINKS } from "@/components/landing/data";
 import { fetchRemainTickets, type RemainTickets } from "@/lib/web/api";
 import { safeNext, useAuth } from "@/lib/web/auth";
 import {
@@ -117,6 +118,23 @@ function TicketsInner() {
         )}
       </div>
 
+      {!isWebPaymentReady() && (
+        <div className="w-card">
+          <h2 className="w-sec">티켓 구매는 ZIGG 앱에서 지원 중이에요</h2>
+          <p className="w-dim">웹 결제는 준비 중이에요. 앱에서 구매한 티켓은 같은 계정으로 웹에서도 바로 쓸 수 있어요.</p>
+          <div className="w-app-buy">
+            <a href={LINKS.appStore} target="_blank" rel="noopener noreferrer">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/images/appStore.webp" alt="App Store에서 다운로드" />
+            </a>
+            <a href={LINKS.googlePlay} target="_blank" rel="noopener noreferrer">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/images/googlePlay.webp" alt="Google Play에서 받기" />
+            </a>
+          </div>
+        </div>
+      )}
+
       <p className={"w-msg" + (msg?.err ? " err" : "")}>{msg?.text ?? " "}</p>
       {next && (
         <div className="w-back">
@@ -138,9 +156,13 @@ function TicketsInner() {
                   <b>{p.name}</b>
                   <span>{p.desc}</span>
                   <strong>{p.price}원</strong>
-                  <button className="w-btn primary block" disabled={busySku !== null} onClick={() => buy(p)}>
-                    {busySku === p.sku ? "결제 진행 중…" : "구매하기"}
-                  </button>
+                  {isWebPaymentReady() ? (
+                    <button className="w-btn primary block" disabled={busySku !== null} onClick={() => buy(p)}>
+                      {busySku === p.sku ? "결제 진행 중…" : "구매하기"}
+                    </button>
+                  ) : (
+                    <button className="w-btn block" disabled>앱에서 구매할 수 있어요</button>
+                  )}
                 </div>
               ))}
             </div>
@@ -152,7 +174,6 @@ function TicketsInner() {
         <ul>
           <li>표시 가격은 부가가치세(VAT)가 포함된 금액이에요.</li>
           <li>구매한 티켓은 결제 즉시 계정에 지급되고, 앱과 웹에서 같이 사용할 수 있어요.</li>
-          {!isWebPaymentReady() && <li>웹 결제는 준비 중이에요. 지금은 ZIGG 앱에서 구매할 수 있어요.</li>}
           <li>환불 기준은 <a href="/refund">환불 정책</a>을, 요금은 <a href="/pricing">요금 안내</a>를 확인해 주세요.</li>
         </ul>
       </div>
