@@ -25,6 +25,8 @@ import {
 } from "./data";
 import { useT, nl2br } from "./i18n";
 import { BUSINESS, POLICY_LINKS } from "./business";
+import OngoingAuditions from "@/components/web/OngoingAuditions";
+import type { AuditionDto } from "@/lib/web/api";
 
 function fmt(n: number | null | undefined) {
   if (n == null) return "—";
@@ -35,10 +37,12 @@ function fmt(n: number | null | undefined) {
 export function MainPage({
   banners,
   challengeBanners,
+  ongoingAuditions = [],
   go,
 }: {
   banners: BannerDto[];
   challengeBanners: ChallengeBannerDto[];
+  ongoingAuditions?: AuditionDto[];
   go: (t: Tab) => void;
 }) {
   const t = useT();
@@ -86,6 +90,9 @@ export function MainPage({
       {/* NOTICE (API) — directly below hero */}
       <NoticeCarousel banners={banners} />
 
+      {/* 접수 중 오디션 → 웹에서 바로 지원 */}
+      <OngoingAuditions list={ongoingAuditions} />
+
       {/* SERVICE — 가운데 정렬 소개 */}
       <section className="svc svc-center">
         <div className="wrap">
@@ -122,10 +129,12 @@ export function MainPage({
 export function AuditionPage({
   banners,
   stats,
+  ongoingAuditions = [],
   go,
 }: {
   banners: BannerDto[];
   stats: PublicStats | null;
+  ongoingAuditions?: AuditionDto[];
   go?: (t: Tab) => void;
 }) {
   const t = useT();
@@ -139,6 +148,13 @@ export function AuditionPage({
             <Kinetic w1="AUDITION" w2="GODITION" />
             <div className="ph-sub reveal">{t.audition.sub}</div>
           </div>
+        </div>
+      </section>
+
+      <OngoingAuditions list={ongoingAuditions} />
+
+      <section className="aud" style={{ paddingTop: 40 }}>
+        <div className="wrap">
 
           <AuditionBanners banners={banners} />
 

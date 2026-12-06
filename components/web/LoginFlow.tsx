@@ -1,0 +1,278 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import {
+  ApiError,
+  checkNicknameTaken,
+  setToken,
+  webLogin,
+  webSignup,
+  type WebLoginResult,
+} from "@/lib/web/api";
+import { useAuth } from "@/lib/web/auth";
+import { COUNTRIES } from "@/lib/web/countries";
+import {
+  getAppleIdToken,
+  kakaoRedirectUri,
+  mountGoogleButton,
+  startKakaoLogin,
+} from "@/lib/web/socialLogin";
+
+type Step = "choose" | "working" | "signup";
+
+/**
+ * 로그인 · 회원가입 한 화면.
+ * 소셜 로그인 → 가입된 계정이면 바로 next 로, 처음이면 닉네임·이름·국가 + 약관 동의 후 가입.
+ * kakaoCode 가 있으면(/login/kakao 콜백) 그 코드로 바로 로그인을 이어간다.
+ */
+export default function LoginFlow({
+  next,
+  kakaoCode,
+}: {
+  next: string;
+  kakaoCode?: string | null;
+}) {
+  const router = useRouter();
+  const { ready, token } = useAuth();
+  const [step, setStep] = useState<Step>(kakaoCode ? "working" : "choose");
+  const [error, setError] = useState<string | null>(null);
+  const [signupToken, setSignupToken] = useState<string | null>(null);
+  const googleRef = useRef<HTMLDivElement>(null);
+  const kakaoDone = useRef(false);
+
+  // 이미 로그인 상태면 바로 이동
+  useEffect(() => {
+    if (ready && token && step !== "signup") router.replace(next);
+  }, [ready, token, step, next, router]);
+
+  const handleResult = useCallback(
+    (data: WebLoginResult, authorization: string | null) => {
+      if (data.signupRequired && data.signupToken) {
+        setSignupToken(data.signupToken);
+        setStep("signup");
+        return;
+      }
+      if (!authorization) {
+        setError("로그인에 실패했어요. 다시 시도해 주세요.");
+        setStep("choose");
+        return;
+      }
+      setToken(authorization);
+      router.replace(next);
+    },
+    [next, router]
+  );
+
+  const run = useCallback(
+    async (fn: () => Promise<{ data: WebLoginResult; authorization: string | null }>) => {
+      setError(null);
+      setStep("working");
+      try {
+        const { data, authorization } = await fn();
+        handleResult(data, authorization);
+      } catch (e) {
+        setError(e instanceof Error ? e.message : "로그인에 실패했어요.");
+        setStep("choose");
+      }
+    },
+    [handleResult]
+  );
+
+  // 카카오 콜백
+  useEffect(() => {
+    if (!kakaoCode || kakaoDone.current) return;
+    kakaoDone.current = true;
+    void run(() =>
+      webLogin({ platform: "KAKAO", code: kakaoCode, redirectUri: kakaoRedirectUri() })
+    );
+  }, [kakaoCode, run]);
+
+  // 구글 공식 버튼을 디자인 버튼 위에 투명하게 겹친다
+  useEffect(() => {
+    if (step !== "choose" || !googleRef.current) return;
+    mountGoogleButton(googleRef.current, (idToken) => {
+      void run(() => webLogin({ platform: "GOOGLE", idToken }));
+    }).catch(() => {
+      /* 구글 SDK 로드 실패 — 버튼만 동작 안 함 */
+    });
+  }, [step, run]);
+
+  const onKakao = () => {
+    setError(null);
+    try {
+      startKakaoLogin(next);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "카카오 로그인에 실패했어요.");
+    }
+  };
+
+  const onApple = async () => {
+    setError(null);
+    try {
+      const idToken = await getAppleIdToken();
+      if (!idToken) return;
+      await run(() => webLogin({ platform: "APPLE", idToken }));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Apple 로그인에 실패했어요.");
+    }
+  };
+
+  return (
+    <div className="w-auth">
+      <div className="w-card w-auth-card">
+        {step === "signup" && signupToken ? (
+          <SignupForm
+            signupToken={signupToken}
+            onDone={(authorization) => {
+              setToken(authorization);
+              router.replace(next);
+            }}
+            onExpired={() => {
+              setSignupToken(null);
+              setStep("choose");
+              setError("가입 시간이 지났어요. 다시 로그인해 주세요.");
+            }}
+          />
+        ) : (
+          <>
+            <h1 className="w-title">로그인 · 회원가입</h1>
+            <p className="w-sub">
+              ZIGG 앱 계정 그대로 로그인돼요.
+              <br />
+              처음이라면 로그인 후 바로 가입할 수 있어요.
+            </p>
+            <div className="w-social">
+              <button
+                className="w-social-btn kakao"
+                onClick={onKakao}
+                disabled={step === "working"}
+              >
+                카카오로 계속하기
+              </button>
+              <button
+                className="w-social-btn apple"
+                onClick={onApple}
+                disabled={step === "working"}
+              >
+                Apple로 계속하기
+              </button>
+              <div className="w-google-wrap">
+                <button className="w-social-btn google" tabIndex={-1} disabled={step === "working"}>
+                  Google로 계속하기
+                </button>
+                <div className="w-google-overlay" ref={googleRef} />
+              </div>
+            </div>
+            <p className={"w-msg" + (error ? " err" : "")}>
+              {step === "working" ? "로그인하는 중이에요…" : error ?? " "}
+            </p>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function SignupForm({
+  signupToken,
+  onDone,
+  onExpired,
+}: {
+  signupToken: string;
+  onDone: (authorization: string) => void;
+  onExpired: () => void;
+}) {
+  const [nickname, setNickname] = useState("");
+  const [name, setName] = useState("");
+  const [nationality, setNationality] = useState("KR");
+  const [agreeTerms, setAgreeTerms] = useState(false);
+  const [agreePrivacy, setAgreePrivacy] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const nick = nickname.trim();
+  const canSubmit =
+    nick.length >= 1 && nick.length <= 20 && agreeTerms && agreePrivacy && !busy;
+
+  const submit = async () => {
+    if (!canSubmit) return;
+    setBusy(true);
+    setError(null);
+    try {
+      if (await checkNicknameTaken(nick)) {
+        setError("이미 사용 중인 닉네임이에요.");
+        return;
+      }
+      const { authorization } = await webSignup({
+        signupToken,
+        nickname: nick,
+        name: name.trim() || undefined,
+        nationality,
+      });
+      if (!authorization) throw new Error("가입에 실패했어요. 다시 시도해 주세요.");
+      onDone(authorization);
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 400) {
+        onExpired();
+        return;
+      }
+      if (e instanceof ApiError && e.status === 409) {
+        setError("이미 사용 중인 닉네임이에요.");
+        return;
+      }
+      setError(e instanceof Error ? e.message : "가입에 실패했어요.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <>
+      <h1 className="w-title">회원가입</h1>
+      <p className="w-sub">ZIGG에서 사용할 정보를 입력해 주세요. 앱에서도 같은 계정으로 로그인돼요.</p>
+      <div className="w-form">
+        <label className="w-field">
+          <span>닉네임 *</span>
+          <input
+            value={nickname}
+            maxLength={20}
+            onChange={(e) => setNickname(e.target.value)}
+            placeholder="1~20자"
+          />
+        </label>
+        <label className="w-field">
+          <span>이름</span>
+          <input value={name} maxLength={50} onChange={(e) => setName(e.target.value)} />
+        </label>
+        <label className="w-field">
+          <span>국가 *</span>
+          <select value={nationality} onChange={(e) => setNationality(e.target.value)}>
+            {COUNTRIES.map((c) => (
+              <option key={c.code} value={c.code}>
+                {c.flag} {c.nameKo}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="w-check">
+          <input type="checkbox" checked={agreeTerms} onChange={(e) => setAgreeTerms(e.target.checked)} />
+          <span>
+            (필수) <a href="/terms" target="_blank">이용약관</a>에 동의합니다
+          </span>
+        </label>
+        <label className="w-check">
+          <input type="checkbox" checked={agreePrivacy} onChange={(e) => setAgreePrivacy(e.target.checked)} />
+          <span>
+            (필수) <a href="/privacy" target="_blank">개인정보 수집·이용</a>에 동의합니다
+          </span>
+        </label>
+        <button className="w-btn primary block" disabled={!canSubmit} onClick={submit}>
+          {busy ? "가입하는 중…" : "가입하고 계속하기"}
+        </button>
+        <p className={"w-msg" + (error ? " err" : "")}>{error ?? " "}</p>
+      </div>
+    </>
+  );
+}
+

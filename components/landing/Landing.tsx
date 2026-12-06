@@ -10,6 +10,7 @@ import {
   type Tab,
 } from "./data";
 import { LangProvider, useLang } from "./i18n";
+import type { AuditionDto } from "@/lib/web/api";
 
 function LangToggle() {
   const { lang, setLang } = useLang();
@@ -35,10 +36,12 @@ function LandingInner({
   banners,
   stats,
   challengeBanners,
+  ongoingAuditions,
 }: {
   banners: BannerDto[];
   stats: PublicStats | null;
   challengeBanners: ChallengeBannerDto[];
+  ongoingAuditions: AuditionDto[];
 }) {
   const { t } = useLang();
   const [tab, setTab] = useState<Tab>("main");
@@ -107,6 +110,13 @@ function LandingInner({
           <button className="nav-pill" onClick={goChallenge}>
             CHALLENGE
           </button>
+          {/* 웹 오디션 지원·티켓·내 페이지 */}
+          <a className="nav-pill" href="/auditions" style={{ textDecoration: "none" }}>
+            APPLY
+          </a>
+          <a className="nav-pill" href="/my" style={{ textDecoration: "none" }}>
+            MY
+          </a>
         </nav>
         {/* 앱 다운로드 — 모바일에서도 항상 노출(플랫폼별 스토어 자동 분기) */}
         <DownloadCTA />
@@ -126,11 +136,17 @@ function LandingInner({
         <MainPage
           banners={banners}
           challengeBanners={challengeBanners}
+          ongoingAuditions={ongoingAuditions}
           go={go}
         />
       )}
       {tab === "audition" && (
-        <AuditionPage banners={auditionBanners} stats={stats} go={go} />
+        <AuditionPage
+          banners={auditionBanners}
+          stats={stats}
+          ongoingAuditions={ongoingAuditions}
+          go={go}
+        />
       )}
       {tab === "teamspace" && <TeamSpacePage go={go} />}
     </>
@@ -141,6 +157,7 @@ export default function Landing(props: {
   banners: BannerDto[];
   stats: PublicStats | null;
   challengeBanners: ChallengeBannerDto[];
+  ongoingAuditions: AuditionDto[];
 }) {
   return (
     <LangProvider>
