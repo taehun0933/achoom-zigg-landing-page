@@ -326,39 +326,95 @@
 }
 .w-auth-card {
   width: 100%;
-  max-width: 440px;
-  padding: 34px 30px;
+  max-width: 430px;
+  padding: 40px 34px 30px;
+  border-radius: 28px;
+  background: rgba(16, 12, 34, 0.62);
+  border: 1px solid var(--glass-line);
+  box-shadow: 0 50px 120px -30px rgba(0, 0, 0, 0.8), inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  text-align: center;
+}
+.w-auth-mark {
+  display: block;
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 20px;
+  border-radius: 16px;
+  filter: drop-shadow(0 8px 26px rgba(0, 0, 0, 0.5));
+}
+.w-auth-card .w-title {
+  margin-top: 0;
+  font-size: 30px;
+  font-weight: 850;
+  line-height: 1.18;
+  letter-spacing: -0.04em;
+  word-break: keep-all;
+}
+.w-auth-accent {
+  background: linear-gradient(100deg, var(--blue-light), #fff 60%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.w-auth-card .w-sub {
+  font-size: 14.5px;
+  color: rgba(255, 255, 255, 0.82);
+  word-break: keep-all;
+}
+.w-auth-card .w-msg {
+  text-align: center;
+}
+.w-auth-card .w-form {
+  text-align: left;
 }
 .w-social {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  margin-top: 26px;
+  margin-top: 28px;
+  text-align: left;
 }
 .w-social-btn {
+  position: relative;
   width: 100%;
-  height: 50px;
-  border-radius: 12px;
+  height: 52px;
+  border-radius: 14px;
   border: none;
-  font-size: 15.5px;
+  font-size: 15px;
   font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
   cursor: pointer;
+  transition: transform 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+}
+.w-social-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 28px -10px rgba(0, 0, 0, 0.6);
+}
+.w-social-btn svg {
+  position: absolute;
+  left: 20px;
 }
 .w-social-btn.kakao {
   background: #fee500;
-  color: #191919;
+  color: rgba(0, 0, 0, 0.85);
 }
 .w-social-btn.apple {
   background: #fff;
   color: #000;
 }
 .w-social-btn.google {
-  background: transparent;
+  background: rgba(255, 255, 255, 0.08);
   color: var(--tx);
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  border: 1px solid var(--glass-line);
 }
 .w-social-btn:disabled {
-  opacity: 0.5;
+  cursor: not-allowed;
+  opacity: 0.6;
 }
 .w-google-wrap {
   position: relative;
