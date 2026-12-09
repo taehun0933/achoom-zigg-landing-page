@@ -177,6 +177,10 @@ function TicketsInner() {
             <div className="w-products">
               {group?.items.map((p) => (
                 <div className="w-product" key={p.sku}>
+                  {group.image && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img className="price-ticket" src={group.image} alt="" loading="lazy" />
+                  )}
                   <b>{p.name}</b>
                   <span>{p.desc}</span>
                   <strong>{p.price}원</strong>

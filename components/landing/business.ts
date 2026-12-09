@@ -23,9 +23,10 @@ export type Product = {
 };
 
 /** 판매 상품 (앱 인앱결제 · 웹 /tickets 결제 공통) */
-export const PRODUCTS: { group: string; about: string; items: Product[] }[] = [
+export const PRODUCTS: { group: string; about: string; image: string; items: Product[] }[] = [
   {
     group: "실버 티켓",
+    image: "/images/tickets/silver.webp", // 앱(client-reactNative) 티켓 이미지와 동일
     about:
       "GODITION 오디션 지원 시 피드백 신청에 사용하는 티켓입니다. 피드백 신청 1회에 티켓 1장이 차감됩니다.",
     items: [
@@ -36,12 +37,13 @@ export const PRODUCTS: { group: string; about: string; items: Product[] }[] = [
   },
   {
     group: "브론즈 티켓",
+    image: "/images/tickets/bronze.webp",
     about:
       "내 일반·챌린지 릴스의 노출을 높이는 부스팅에 사용하는 티켓입니다. 브론즈 티켓 1장으로 1,000포인트 부스팅을 시작할 수 있습니다. 순위와 보상은 보장되지 않습니다.",
     items: [
       { sku: "BRONZE_1", name: "브론즈 티켓 1장", qty: "1장", desc: "릴스 부스팅 1회", price: "1,100" },
-      { sku: "BRONZE_4", name: "브론즈 티켓 4장", qty: "4장", desc: "릴스 부스팅 4회", price: "4,400" },
-      { sku: "BRONZE_7", name: "브론즈 티켓 7장", qty: "7장", desc: "릴스 부스팅 7회", price: "7,700" },
+      { sku: "BRONZE_4", name: "브론즈 티켓 4장", qty: "4장", desc: "릴스 부스팅 4회", price: "3,300" },
+      { sku: "BRONZE_7", name: "브론즈 티켓 7장", qty: "7장", desc: "릴스 부스팅 7회", price: "5,500" },
     ],
   },
 ];

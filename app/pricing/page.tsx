@@ -21,6 +21,8 @@ export default function PricingPage() {
           <div className="price-grid">
             {g.items.map((p) => (
               <div className="price-card" key={p.name}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img className="price-ticket" src={g.image} alt="" loading="lazy" />
                 <b>{p.name}</b>
                 <span>{p.desc}</span>
                 <strong>{p.price}원</strong>
