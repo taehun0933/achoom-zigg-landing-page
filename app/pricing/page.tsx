@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import LegalLayout from "@/components/landing/LegalLayout";
 import { PRODUCTS } from "@/components/landing/business";
+import TicketStack from "@/components/landing/TicketStack";
 
 export const metadata: Metadata = { title: "요금 안내 | ZIGG" };
 
@@ -21,8 +22,7 @@ export default function PricingPage() {
           <div className="price-grid">
             {g.items.map((p) => (
               <div className="price-card" key={p.name}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img className="price-ticket" src={g.image} alt="" loading="lazy" />
+                <TicketStack src={g.image} qty={p.qty} />
                 <b>{p.name}</b>
                 <span>{p.desc}</span>
                 <strong>{p.price}원</strong>

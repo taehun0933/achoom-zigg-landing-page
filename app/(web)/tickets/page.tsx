@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { PRODUCTS, type Product } from "@/components/landing/business";
+import TicketStack from "@/components/landing/TicketStack";
 import { LINKS } from "@/components/landing/data";
 import { fetchRemainTickets, fetchTestPurchaseMode, testPurchase, type RemainTickets } from "@/lib/web/api";
 import { safeNext, useAuth } from "@/lib/web/auth";
@@ -177,10 +178,7 @@ function TicketsInner() {
             <div className="w-products">
               {group?.items.map((p) => (
                 <div className="w-product" key={p.sku}>
-                  {group.image && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img className="price-ticket" src={group.image} alt="" loading="lazy" />
-                  )}
+                  <TicketStack src={group.image} qty={p.qty} />
                   <b>{p.name}</b>
                   <span>{p.desc}</span>
                   <strong>{p.price}원</strong>
