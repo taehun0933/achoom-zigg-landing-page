@@ -1367,3 +1367,46 @@
   width: auto;
   display: block;
 }
+
+/* ---------- 아이디·비밀번호 로그인 ---------- */
+.w-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--tx-3);
+}
+.w-divider::before,
+.w-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.12);
+}
+.w-auth-card .w-id-form {
+  margin-top: 16px;
+  gap: 12px;
+}
+.w-id-join {
+  margin-top: 4px;
+  font-size: 13.5px;
+  color: var(--tx-3);
+}
+.w-hint {
+  min-height: 1.4em; /* 안내 문구가 생기고 사라져도 아래가 출렁이지 않게 */
+  margin: -6px 0 0;
+  font-size: 12.5px;
+  color: #ffb4c4;
+}
+.w-id-back {
+  align-self: center;
+}
+button.w-link {
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
+}

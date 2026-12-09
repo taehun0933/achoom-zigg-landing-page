@@ -229,6 +229,28 @@ export const webSignup = (body: {
     auth: false,
   });
 
+// 아이디(또는 이메일)·비밀번호 로그인·회원가입
+export const webIdLogin = (body: { loginId: string; password: string }) =>
+  request<WebLoginResult>("/api/v1/web/auth/id/login", {
+    method: "POST",
+    body,
+    auth: false,
+  });
+
+export const webIdSignup = (body: {
+  loginId: string;
+  password: string;
+  passwordConfirm: string;
+  nickname: string;
+  name?: string;
+  nationality?: string;
+}) =>
+  request<WebLoginResult>("/api/v1/web/auth/id/signup", {
+    method: "POST",
+    body,
+    auth: false,
+  });
+
 export const checkNicknameTaken = async (nickname: string): Promise<boolean> => {
   const r = await api<{ used: boolean }>("/api/v0/auth/nickname", {
     method: "POST",
