@@ -4,7 +4,7 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { PRODUCTS, type Product } from "@/components/landing/business";
 import { LINKS } from "@/components/landing/data";
-import { fetchRemainTickets, type RemainTickets } from "@/lib/web/api";
+import { fetchRemainTickets, fetchTestPurchaseMode, testPurchase, type RemainTickets } from "@/lib/web/api";
 import { safeNext, useAuth } from "@/lib/web/auth";
 import {
   completePayment,
@@ -46,6 +46,17 @@ function TicketsInner() {
   const [busySku, setBusySku] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ text: string; err?: boolean } | null>(null);
   const redirectHandled = useRef(false);
+  // 서버에 지정된 테스트 계정이면 실제 결제 없이 티켓 지급 (업데이트 확인·PG 심사용)
+  const [testMode, setTestMode] = useState(false);
+  useEffect(() => {
+    if (!token) {
+      setTestMode(false);
+      return;
+    }
+    fetchTestPurchaseMode()
+      .then((r) => setTestMode(Boolean(r?.testAccount)))
+      .catch(() => setTestMode(false));
+  }, [token]);
 
   const reload = () => {
     if (!token) return;
@@ -81,6 +92,12 @@ function TicketsInner() {
     }
     setBusySku(p.sku);
     try {
+      if (testMode) {
+        await testPurchase(p.sku);
+        setMsg({ text: `[테스트 결제] ${p.name}이 지급됐어요. 실제 결제는 되지 않았어요.` });
+        reload();
+        return;
+      }
       const paid = await purchaseTicket({ sku: p.sku, name: p.name, price: toPrice(p.price) }, me.id);
       if (paid) {
         setMsg({ text: `${p.name} 구매가 완료됐어요.` });
@@ -118,7 +135,14 @@ function TicketsInner() {
         )}
       </div>
 
-      {!isWebPaymentReady() && (
+      {testMode && (
+        <div className="w-card w-test-mode">
+          <h2 className="w-sec">테스트 계정으로 로그인했어요</h2>
+          <p className="w-dim">이 계정은 구매하기를 누르면 실제 결제 없이 티켓이 바로 지급돼요.</p>
+        </div>
+      )}
+
+      {!isWebPaymentReady() && !testMode && (
         <div className="w-card">
           <h2 className="w-sec">티켓 구매는 ZIGG 앱에서 지원 중이에요</h2>
           <p className="w-dim">웹 결제는 준비 중이에요. 앱에서 구매한 티켓은 같은 계정으로 웹에서도 바로 쓸 수 있어요.</p>
@@ -156,9 +180,9 @@ function TicketsInner() {
                   <b>{p.name}</b>
                   <span>{p.desc}</span>
                   <strong>{p.price}원</strong>
-                  {isWebPaymentReady() ? (
+                  {isWebPaymentReady() || testMode ? (
                     <button className="w-btn primary block" disabled={busySku !== null} onClick={() => buy(p)}>
-                      {busySku === p.sku ? "결제 진행 중…" : "구매하기"}
+                      {busySku === p.sku ? "결제 진행 중…" : testMode ? "구매하기 (테스트)" : "구매하기"}
                     </button>
                   ) : (
                     <button className="w-btn block" disabled>앱에서 구매할 수 있어요</button>

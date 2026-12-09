@@ -1410,3 +1410,9 @@ button.w-link {
   font-family: inherit;
   cursor: pointer;
 }
+
+/* 테스트 결제 계정 안내 */
+.w-test-mode {
+  border-color: rgba(255, 216, 77, 0.45);
+  background: rgba(255, 216, 77, 0.07);
+}

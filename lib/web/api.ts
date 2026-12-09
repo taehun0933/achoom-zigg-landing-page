@@ -251,6 +251,15 @@ export const webIdSignup = (body: {
     auth: false,
   });
 
+// 웹 테스트 결제 — 서버에 지정된 테스트 계정만 (실제 결제 없이 티켓 지급)
+export const fetchTestPurchaseMode = () =>
+  api<{ testAccount: boolean }>("/api/v1/payments/web/test/mode");
+export const testPurchase = (sku: string) =>
+  api<{ name: string; ticketType: string; amount: number }>("/api/v1/payments/web/test/purchase", {
+    method: "POST",
+    body: { sku },
+  });
+
 export const checkNicknameTaken = async (nickname: string): Promise<boolean> => {
   const r = await api<{ used: boolean }>("/api/v0/auth/nickname", {
     method: "POST",
