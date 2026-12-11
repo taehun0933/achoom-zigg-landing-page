@@ -1490,12 +1490,18 @@ button.w-link {
   align-items: center;
   justify-content: center;
   padding: 16px;
-  background: rgba(0, 0, 0, 0.6);
+  background: rgba(5, 4, 16, 0.78);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
 }
+/* 모달 박스는 불투명 (뒤 카드·버튼이 비쳐 보이지 않게) */
 .w-pay-modal-box {
   width: 100%;
   max-width: 420px;
   margin: 0;
+  background: #17142b;
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
 }
 .w-pay-modal-body {
   height: 260px; /* 버튼 로딩 전후 높이 고정 */
