@@ -1456,6 +1456,10 @@ button.w-link {
   flex: 0 0 24px;
   width: 24px;
   height: 24px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 .w-pay-hint {
   margin: 10px 0 0;

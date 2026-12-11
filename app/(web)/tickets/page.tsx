@@ -4,6 +4,8 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { PRODUCTS, type Product } from "@/components/landing/business";
 import TicketStack from "@/components/landing/TicketStack";
+import { SiKakaotalk, SiNaver, SiPaypal } from "react-icons/si";
+import { BsCreditCard2FrontFill } from "react-icons/bs";
 import { LINKS } from "@/components/landing/data";
 import { fetchRemainTickets, fetchTestPurchaseMode, testPurchase, type RemainTickets } from "@/lib/web/api";
 import { safeNext, useAuth } from "@/lib/web/auth";
@@ -328,49 +330,42 @@ export default function TicketsPage() {
   );
 }
 
-/** 결제수단 칩 아이콘 (브랜드 색 배지, 24px 고정) */
+/** 결제수단 칩 아이콘 — 브랜드 색 배지(24px 고정). 카카오·PayPal·네이버는 react-icons(Simple Icons) 브랜드 마크 */
 function PayMethodIcon({ id }: { id: PayMethod["id"] }) {
   switch (id) {
     case "KAKAOPAY":
       return (
-        <svg className="w-pay-ico" viewBox="0 0 24 24" aria-hidden="true">
-          <rect width="24" height="24" rx="6" fill="#FFEB00" />
-          <path d="M12 6.2c-3.6 0-6.5 2.3-6.5 5.1 0 1.8 1.2 3.4 3 4.3l-.6 2.3c-.1.3.2.5.5.3l2.7-1.8c.3 0 .6.1.9.1 3.6 0 6.5-2.3 6.5-5.2S15.6 6.2 12 6.2z" fill="#191919" />
-        </svg>
+        <span className="w-pay-ico" style={{ background: "#FFEB00", color: "#191919" }} aria-hidden="true">
+          <SiKakaotalk size={15} />
+        </span>
       );
     case "TOSSPAY":
       return (
-        <svg className="w-pay-ico" viewBox="0 0 24 24" aria-hidden="true">
-          <rect width="24" height="24" rx="6" fill="#0064FF" />
-          <path d="M7 8h10v2.4h-3.6V17h-2.8v-6.6H7z" fill="#fff" />
-        </svg>
+        <span className="w-pay-ico" style={{ background: "#0064FF", color: "#fff" }} aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="15" height="15">
+            <path d="M5 5.5h14v3.6h-5.1V19H10.1V9.1H5z" fill="currentColor" />
+          </svg>
+        </span>
       );
     case "NAVERPAY":
       return (
-        <svg className="w-pay-ico" viewBox="0 0 24 24" aria-hidden="true">
-          <rect width="24" height="24" rx="6" fill="#03C75A" />
-          <path d="M7.5 7h3.1l2.9 4.4V7h3v10h-3.1l-2.9-4.4V17h-3z" fill="#fff" />
-        </svg>
+        <span className="w-pay-ico" style={{ background: "#03C75A", color: "#fff" }} aria-hidden="true">
+          <SiNaver size={12} />
+        </span>
       );
     case "CARD":
       return (
-        <svg className="w-pay-ico" viewBox="0 0 24 24" aria-hidden="true">
-          <rect width="24" height="24" rx="6" fill="#8A38F5" />
-          <rect x="5" y="7.5" width="14" height="9.5" rx="1.6" fill="none" stroke="#fff" strokeWidth="1.6" />
-          <path d="M5 10.6h14" stroke="#fff" strokeWidth="1.8" />
-          <path d="M7.5 14.3h3" stroke="#fff" strokeWidth="1.4" strokeLinecap="round" />
-        </svg>
+        <span className="w-pay-ico" style={{ background: "#8A38F5", color: "#fff" }} aria-hidden="true">
+          <BsCreditCard2FrontFill size={14} />
+        </span>
       );
     case "PAYPAL":
       return (
-        <svg className="w-pay-ico" viewBox="0 0 24 24" aria-hidden="true">
-          <rect width="24" height="24" rx="6" fill="#fff" />
-          <path d="M9.2 18.5H6.9l2-12.5h5c2.6 0 3.8 1.5 3.4 3.6-.4 2.5-2.2 3.7-4.6 3.7h-1.9z" fill="#003087" />
-          <path d="M11 18.5l.7-4.2h1.5c2.6 0 4.4-1.3 4.9-3.8.1-.4.1-.8 0-1.1.9.6 1.3 1.7 1 3.1-.4 2.3-2.1 3.5-4.3 3.5h-1.4l-.5 2.5z" fill="#009CDE" />
-        </svg>
+        <span className="w-pay-ico" style={{ background: "#fff", color: "#003087" }} aria-hidden="true">
+          <SiPaypal size={14} />
+        </span>
       );
     default:
       return null;
   }
 }
-
