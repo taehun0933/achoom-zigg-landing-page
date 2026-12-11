@@ -9,6 +9,8 @@
      NEXT_PUBLIC_PORTONE_CHANNEL_CARD          신용카드 — 이지페이(KICC) 채널 권장.
                                                (KG이니시스 V2 는 구매자 이메일·휴대폰 필수라 입력칸 없이는 결제창이 안 뜸)
      NEXT_PUBLIC_PORTONE_CHANNEL_PAYPAL        페이팔 (USD 결제)
+     NEXT_PUBLIC_PORTONE_MODE                  "test" 면 결제수단을 서버 지정 테스트 계정(godition 등)에게만 보여준다.
+                                               테스트 채널 키를 쓰는 동안(PG 심사 중)엔 반드시 test. 실연동 채널로 바꾸면 live.
    (구) NEXT_PUBLIC_PORTONE_CHANNEL_KEY 는 카카오페이로 취급.
    결제 후 티켓 지급은 서버(/api/v1/payments/web/complete)가 포트원 결제 조회로 상태·금액을 검증한 뒤에만 한다.
    테스트 채널 결제는 지정 테스트 계정만 "[테스트 결제]"로 지급(매출 제외, 결제는 자동 취소).
@@ -40,10 +42,14 @@ const ALL_METHODS: PayMethod[] = [
   { id: "PAYPAL", label: "PayPal (USD)", ui: "paypal", channelKey: env(process.env.NEXT_PUBLIC_PORTONE_CHANNEL_PAYPAL) },
 ];
 
-export const availablePayMethods = (): PayMethod[] =>
-  STORE_ID ? ALL_METHODS.filter((m) => m.channelKey) : [];
+/** 테스트 채널 운영 중 — 일반 유저에겐 결제를 숨긴다 (테스트 결제는 자동 취소라 티켓 지급 안 됨) */
+export const PAYMENT_TEST_ONLY = env(process.env.NEXT_PUBLIC_PORTONE_MODE).toLowerCase() !== "live";
 
-export const isWebPaymentReady = () => availablePayMethods().length > 0;
+/** isTestAccount = 서버의 web-test-user-ids 계정 여부 (/api/v1/payments/web/test/mode) */
+export const availablePayMethods = (isTestAccount = false): PayMethod[] =>
+  STORE_ID && (!PAYMENT_TEST_ONLY || isTestAccount) ? ALL_METHODS.filter((m) => m.channelKey) : [];
+
+export const isWebPaymentReady = (isTestAccount = false) => availablePayMethods(isTestAccount).length > 0;
 
 /** 페이팔(USD) 가격, 센트 — 백엔드 WebTicketCatalog.priceUsdCents 와 같아야 한다 */
 export const USD_CENTS: Record<string, number> = {

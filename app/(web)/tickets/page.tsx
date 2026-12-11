@@ -59,14 +59,14 @@ function TicketsInner() {
   const [busySku, setBusySku] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ text: string; err?: boolean } | null>(null);
   const redirectHandled = useRef(false);
-  const methods = availablePayMethods();
-  const [methodId, setMethodId] = useState<PayMethod["id"] | null>(methods[0]?.id ?? null);
+  const [testMode, setTestMode] = useState(false);
+  const methods = availablePayMethods(testMode);
+  const [methodId, setMethodId] = useState<PayMethod["id"] | null>(null);
   const method = methods.find((m) => m.id === methodId) ?? methods[0] ?? null;
   // 페이팔은 결제창 대신 버튼을 그려야 해서 상품별 결제 패널을 띄운다
   const [paypalFor, setPaypalFor] = useState<Product | null>(null);
   const [paypalState, setPaypalState] = useState<"loading" | "ready" | "error">("loading");
   // 서버에 지정된 테스트 계정이면 실제 결제 없이 티켓 지급 (업데이트 확인·PG 심사용)
-  const [testMode, setTestMode] = useState(false);
   useEffect(() => {
     if (!token) {
       setTestMode(false);
@@ -112,7 +112,7 @@ function TicketsInner() {
     setBusySku(p.sku);
     try {
       // PG 결제가 준비되면 테스트 계정도 실제 결제창(테스트 채널)으로 — PG 심사 때 결제창 호출이 보여야 한다
-      if (testMode && !isWebPaymentReady()) {
+      if (testMode && !isWebPaymentReady(testMode)) {
         await testPurchase(p.sku);
         setMsg({ text: `[테스트 결제] ${p.name}이 지급됐어요. 실제 결제는 되지 않았어요.` });
         reload();
@@ -193,14 +193,14 @@ function TicketsInner() {
         <div className="w-card w-test-mode">
           <h2 className="w-sec">테스트 계정으로 로그인했어요</h2>
           <p className="w-dim">
-            {isWebPaymentReady()
+            {isWebPaymentReady(testMode)
               ? "이 계정은 테스트 결제(자동 취소)로 결제해도 티켓이 지급돼요."
               : "이 계정은 구매하기를 누르면 실제 결제 없이 티켓이 바로 지급돼요."}
           </p>
         </div>
       )}
 
-      {!isWebPaymentReady() && !testMode && (
+      {!isWebPaymentReady(testMode) && !testMode && (
         <div className="w-card">
           <h2 className="w-sec">티켓 구매는 ZIGG 앱에서 지원 중이에요</h2>
           <p className="w-dim">웹 결제는 준비 중이에요. 앱에서 구매한 티켓은 같은 계정으로 웹에서도 바로 쓸 수 있어요.</p>
@@ -259,7 +259,7 @@ function TicketsInner() {
                   <b>{p.name}</b>
                   <span>{p.desc}</span>
                   <strong>{method?.ui === "paypal" ? formatUsd(p.sku) : `${p.price}원`}</strong>
-                  {isWebPaymentReady() || testMode ? (
+                  {isWebPaymentReady(testMode) || testMode ? (
                     <button className="w-btn primary block" disabled={busySku !== null} onClick={() => buy(p)}>
                       {busySku === p.sku ? "결제 진행 중…" : testMode ? "구매하기 (테스트)" : "구매하기"}
                     </button>
