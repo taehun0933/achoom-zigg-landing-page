@@ -8,9 +8,14 @@ import { LINKS } from "@/components/landing/data";
 import { fetchRemainTickets, fetchTestPurchaseMode, testPurchase, type RemainTickets } from "@/lib/web/api";
 import { safeNext, useAuth } from "@/lib/web/auth";
 import {
+  availablePayMethods,
   completePayment,
+  formatUsd,
   isWebPaymentReady,
   purchaseTicket,
+  renderPaypalButton,
+  type CompleteResult,
+  type PayMethod,
 } from "@/lib/web/payment";
 
 const TICKET_GUIDE = [
@@ -38,6 +43,13 @@ const TICKET_GUIDE = [
 
 const toPrice = (p: string) => Number(p.replace(/[^\d]/g, ""));
 
+const doneText = (r: CompleteResult) =>
+  r.alreadyProcessed
+    ? `이미 지급된 결제예요. (${r.name})`
+    : r.test
+      ? `[테스트 결제] ${r.name}이 지급됐어요. 테스트 결제는 자동으로 취소돼요.`
+      : `${r.name} 구매가 완료됐어요.`;
+
 function TicketsInner() {
   const router = useRouter();
   const params = useSearchParams();
@@ -47,6 +59,12 @@ function TicketsInner() {
   const [busySku, setBusySku] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ text: string; err?: boolean } | null>(null);
   const redirectHandled = useRef(false);
+  const methods = availablePayMethods();
+  const [methodId, setMethodId] = useState<PayMethod["id"] | null>(methods[0]?.id ?? null);
+  const method = methods.find((m) => m.id === methodId) ?? methods[0] ?? null;
+  // 페이팔은 결제창 대신 버튼을 그려야 해서 상품별 결제 패널을 띄운다
+  const [paypalFor, setPaypalFor] = useState<Product | null>(null);
+  const [paypalState, setPaypalState] = useState<"loading" | "ready" | "error">("loading");
   // 서버에 지정된 테스트 계정이면 실제 결제 없이 티켓 지급 (업데이트 확인·PG 심사용)
   const [testMode, setTestMode] = useState(false);
   useEffect(() => {
@@ -77,8 +95,8 @@ function TicketsInner() {
       return;
     }
     completePayment(paymentId, sku)
-      .then(() => {
-        setMsg({ text: "결제가 완료되어 티켓이 지급됐어요." });
+      .then((r) => {
+        setMsg({ text: doneText(r) });
         reload();
       })
       .catch((e) => setMsg({ text: e instanceof Error ? e.message : "결제 확인에 실패했어요.", err: true }));
@@ -93,15 +111,24 @@ function TicketsInner() {
     }
     setBusySku(p.sku);
     try {
-      if (testMode) {
+      // PG 결제가 준비되면 테스트 계정도 실제 결제창(테스트 채널)으로 — PG 심사 때 결제창 호출이 보여야 한다
+      if (testMode && !isWebPaymentReady()) {
         await testPurchase(p.sku);
         setMsg({ text: `[테스트 결제] ${p.name}이 지급됐어요. 실제 결제는 되지 않았어요.` });
         reload();
         return;
       }
-      const paid = await purchaseTicket({ sku: p.sku, name: p.name, price: toPrice(p.price) }, me.id);
-      if (paid) {
-        setMsg({ text: `${p.name} 구매가 완료됐어요.` });
+      if (!method) return;
+      if (method.ui === "paypal") {
+        setPaypalState("loading");
+        setPaypalFor(p);
+        return;
+      }
+      const r = await purchaseTicket({ sku: p.sku, name: p.name, price: toPrice(p.price) }, me.id, method, {
+        fullName: me.name || me.nickname,
+      });
+      if (r) {
+        setMsg({ text: doneText(r) });
         reload();
       }
     } catch (e) {
@@ -110,6 +137,32 @@ function TicketsInner() {
       setBusySku(null);
     }
   };
+
+  useEffect(() => {
+    if (!paypalFor || !me || !method || method.ui !== "paypal") return;
+    let alive = true;
+    renderPaypalButton(
+      { sku: paypalFor.sku, name: paypalFor.name, price: toPrice(paypalFor.price) },
+      me.id,
+      method,
+      (r) => {
+        setPaypalFor(null);
+        setMsg({ text: doneText(r) });
+        reload();
+      },
+      (m) => alive && setMsg({ text: m, err: true })
+    )
+      .then(() => alive && setPaypalState("ready"))
+      .catch((e) => {
+        if (!alive) return;
+        setPaypalState("error");
+        setMsg({ text: e instanceof Error ? e.message : "PayPal 버튼을 불러오지 못했어요.", err: true });
+      });
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [paypalFor]);
 
   return (
     <>
@@ -139,7 +192,11 @@ function TicketsInner() {
       {testMode && (
         <div className="w-card w-test-mode">
           <h2 className="w-sec">테스트 계정으로 로그인했어요</h2>
-          <p className="w-dim">이 계정은 구매하기를 누르면 실제 결제 없이 티켓이 바로 지급돼요.</p>
+          <p className="w-dim">
+            {isWebPaymentReady()
+              ? "이 계정은 테스트 결제(자동 취소)로 결제해도 티켓이 지급돼요."
+              : "이 계정은 구매하기를 누르면 실제 결제 없이 티켓이 바로 지급돼요."}
+          </p>
         </div>
       )}
 
@@ -156,6 +213,26 @@ function TicketsInner() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/images/googlePlay.webp" alt="Google Play에서 받기" />
             </a>
+          </div>
+        </div>
+      )}
+
+      {methods.length > 0 && (
+        <div className="w-card w-pay-methods">
+          <h2 className="w-sec">결제 수단</h2>
+          <div className="w-pay-chips" role="radiogroup" aria-label="결제 수단">
+            {methods.map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                role="radio"
+                aria-checked={method?.id === m.id}
+                className={"w-pay-chip" + (method?.id === m.id ? " on" : "")}
+                onClick={() => setMethodId(m.id)}
+              >
+                {m.label}
+              </button>
+            ))}
           </div>
         </div>
       )}
@@ -181,7 +258,7 @@ function TicketsInner() {
                   <TicketStack src={group.image} qty={p.qty} />
                   <b>{p.name}</b>
                   <span>{p.desc}</span>
-                  <strong>{p.price}원</strong>
+                  <strong>{method?.ui === "paypal" ? formatUsd(p.sku) : `${p.price}원`}</strong>
                   {isWebPaymentReady() || testMode ? (
                     <button className="w-btn primary block" disabled={busySku !== null} onClick={() => buy(p)}>
                       {busySku === p.sku ? "결제 진행 중…" : testMode ? "구매하기 (테스트)" : "구매하기"}
@@ -198,11 +275,28 @@ function TicketsInner() {
 
       <div className="legal-note w-note">
         <ul>
-          <li>표시 가격은 부가가치세(VAT)가 포함된 금액이에요.</li>
+          <li>표시 가격은 부가가치세(VAT)가 포함된 금액이에요. PayPal 결제는 미국 달러(USD)로 결제돼요.</li>
           <li>구매한 티켓은 결제 즉시 계정에 지급되고, 앱과 웹에서 같이 사용할 수 있어요.</li>
           <li>환불 기준은 <a href="/refund">환불 정책</a>을, 요금은 <a href="/pricing">요금 안내</a>를 확인해 주세요.</li>
         </ul>
       </div>
+
+      {paypalFor && (
+        <div className="w-pay-modal" role="dialog" aria-modal="true" aria-label="PayPal 결제">
+          <div className="w-card w-pay-modal-box">
+            <h2 className="w-sec">PayPal 결제</h2>
+            <p className="w-dim">{paypalFor.name} · {formatUsd(paypalFor.sku)}</p>
+            {/* 포트원 SDK 가 이 요소 안에 페이팔 버튼을 그린다. 높이 고정 + 안쪽 스크롤 */}
+            <div className="w-pay-modal-body">
+              {paypalState === "loading" && <span className="w-dim">PayPal 버튼을 불러오는 중…</span>}
+              <div className="portone-ui-container" />
+            </div>
+            <button className="w-btn ghost block" type="button" onClick={() => setPaypalFor(null)}>
+              닫기
+            </button>
+          </div>
+        </div>
+      )}
     </>
   );
 }
