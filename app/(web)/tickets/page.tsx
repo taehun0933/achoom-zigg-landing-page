@@ -62,7 +62,9 @@ function TicketsInner() {
   const [testMode, setTestMode] = useState(false);
   const methods = availablePayMethods(testMode);
   const [methodId, setMethodId] = useState<PayMethod["id"] | null>(null);
-  const method = methods.find((m) => m.id === methodId) ?? methods[0] ?? null;
+  // 결제수단은 유저가 직접 골라야 한다 (기본 선택 없음)
+  const method = methods.find((m) => m.id === methodId) ?? null;
+  const needMethod = isWebPaymentReady(testMode) && methods.length > 0;
   // 페이팔은 결제창 대신 버튼을 그려야 해서 상품별 결제 패널을 띄운다
   const [paypalFor, setPaypalFor] = useState<Product | null>(null);
   const [paypalState, setPaypalState] = useState<"loading" | "ready" | "error">("loading");
@@ -118,7 +120,10 @@ function TicketsInner() {
         reload();
         return;
       }
-      if (!method) return;
+      if (!method) {
+        setMsg({ text: "결제 수단을 먼저 선택해 주세요.", err: true });
+        return;
+      }
       if (method.ui === "paypal") {
         setPaypalState("loading");
         setPaypalFor(p);
@@ -230,10 +235,14 @@ function TicketsInner() {
                 className={"w-pay-chip" + (method?.id === m.id ? " on" : "")}
                 onClick={() => setMethodId(m.id)}
               >
-                {m.label}
+                <PayMethodIcon id={m.id} />
+                <span>{m.label}</span>
               </button>
             ))}
           </div>
+          <p className="w-pay-hint">
+            {method ? `${method.label}로 결제해요.` : "결제 수단을 선택하면 구매할 수 있어요."}
+          </p>
         </div>
       )}
 
@@ -260,8 +269,18 @@ function TicketsInner() {
                   <span>{p.desc}</span>
                   <strong>{method?.ui === "paypal" ? formatUsd(p.sku) : `${p.price}원`}</strong>
                   {isWebPaymentReady(testMode) || testMode ? (
-                    <button className="w-btn primary block" disabled={busySku !== null} onClick={() => buy(p)}>
-                      {busySku === p.sku ? "결제 진행 중…" : testMode ? "구매하기 (테스트)" : "구매하기"}
+                    <button
+                      className="w-btn primary block"
+                      disabled={busySku !== null || (needMethod && !method)}
+                      onClick={() => buy(p)}
+                    >
+                      {busySku === p.sku
+                        ? "결제 진행 중…"
+                        : needMethod && !method
+                          ? "결제 수단을 선택해 주세요"
+                          : testMode
+                            ? "구매하기 (테스트)"
+                            : "구매하기"}
                     </button>
                   ) : (
                     <button className="w-btn block" disabled>앱에서 구매할 수 있어요</button>
@@ -308,3 +327,50 @@ export default function TicketsPage() {
     </Suspense>
   );
 }
+
+/** 결제수단 칩 아이콘 (브랜드 색 배지, 24px 고정) */
+function PayMethodIcon({ id }: { id: PayMethod["id"] }) {
+  switch (id) {
+    case "KAKAOPAY":
+      return (
+        <svg className="w-pay-ico" viewBox="0 0 24 24" aria-hidden="true">
+          <rect width="24" height="24" rx="6" fill="#FFEB00" />
+          <path d="M12 6.2c-3.6 0-6.5 2.3-6.5 5.1 0 1.8 1.2 3.4 3 4.3l-.6 2.3c-.1.3.2.5.5.3l2.7-1.8c.3 0 .6.1.9.1 3.6 0 6.5-2.3 6.5-5.2S15.6 6.2 12 6.2z" fill="#191919" />
+        </svg>
+      );
+    case "TOSSPAY":
+      return (
+        <svg className="w-pay-ico" viewBox="0 0 24 24" aria-hidden="true">
+          <rect width="24" height="24" rx="6" fill="#0064FF" />
+          <path d="M7 8h10v2.4h-3.6V17h-2.8v-6.6H7z" fill="#fff" />
+        </svg>
+      );
+    case "NAVERPAY":
+      return (
+        <svg className="w-pay-ico" viewBox="0 0 24 24" aria-hidden="true">
+          <rect width="24" height="24" rx="6" fill="#03C75A" />
+          <path d="M7.5 7h3.1l2.9 4.4V7h3v10h-3.1l-2.9-4.4V17h-3z" fill="#fff" />
+        </svg>
+      );
+    case "CARD":
+      return (
+        <svg className="w-pay-ico" viewBox="0 0 24 24" aria-hidden="true">
+          <rect width="24" height="24" rx="6" fill="#8A38F5" />
+          <rect x="5" y="7.5" width="14" height="9.5" rx="1.6" fill="none" stroke="#fff" strokeWidth="1.6" />
+          <path d="M5 10.6h14" stroke="#fff" strokeWidth="1.8" />
+          <path d="M7.5 14.3h3" stroke="#fff" strokeWidth="1.4" strokeLinecap="round" />
+        </svg>
+      );
+    case "PAYPAL":
+      return (
+        <svg className="w-pay-ico" viewBox="0 0 24 24" aria-hidden="true">
+          <rect width="24" height="24" rx="6" fill="#fff" />
+          <path d="M9.2 18.5H6.9l2-12.5h5c2.6 0 3.8 1.5 3.4 3.6-.4 2.5-2.2 3.7-4.6 3.7h-1.9z" fill="#003087" />
+          <path d="M11 18.5l.7-4.2h1.5c2.6 0 4.4-1.3 4.9-3.8.1-.4.1-.8 0-1.1.9.6 1.3 1.7 1 3.1-.4 2.3-2.1 3.5-4.3 3.5h-1.4l-.5 2.5z" fill="#009CDE" />
+        </svg>
+      );
+    default:
+      return null;
+  }
+}
+

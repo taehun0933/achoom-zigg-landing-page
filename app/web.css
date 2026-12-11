@@ -1419,26 +1419,53 @@ button.w-link {
 
 /* ---------- 웹 결제: 결제수단 선택 · 페이팔 패널 ---------- */
 .w-pay-chips {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 8px;
 }
 .w-pay-chip {
-  height: 38px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 52px;
   padding: 0 14px;
-  border-radius: 10px;
+  border-radius: 12px;
   border: 1px solid rgba(255, 255, 255, 0.18);
-  background: transparent;
+  background: rgba(255, 255, 255, 0.03);
   color: var(--tx-2);
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
+  text-align: left;
+}
+.w-pay-chip span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.w-pay-chip:hover {
+  border-color: rgba(255, 255, 255, 0.36);
 }
 .w-pay-chip.on {
   border-color: var(--accent);
   background: rgba(138, 56, 245, 0.18);
   color: #fff;
+  box-shadow: 0 0 0 1px var(--accent) inset;
+}
+.w-pay-ico {
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+}
+.w-pay-hint {
+  margin: 10px 0 0;
+  height: 20px;
+  line-height: 20px;
+  font-size: 13px;
+  color: var(--tx-3, rgba(255, 255, 255, 0.55));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .w-pay-modal {
   position: fixed;
