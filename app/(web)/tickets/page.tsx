@@ -334,11 +334,9 @@ export default function TicketsPage() {
 function PayMethodIcon({ id }: { id: PayMethod["id"] }) {
   switch (id) {
     case "KAKAOPAY":
-      return (
-        <span className="w-pay-ico" style={{ background: "#FFEB00", color: "#191919" }} aria-hidden="true">
-          <SiKakaotalk size={15} />
-        </span>
-      );
+      // 카카오페이 공식 배지 (노란 pill + 말풍선 pay)
+      // eslint-disable-next-line @next/next/no-img-element
+      return <img className="w-pay-logo" src="/images/pay/kakaopay.png" alt="" width={56} height={22} aria-hidden="true" />;
     case "TOSSPAY":
       return (
         <span className="w-pay-ico" style={{ background: "#0064FF", color: "#fff" }} aria-hidden="true">

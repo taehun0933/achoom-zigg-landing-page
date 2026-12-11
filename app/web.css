@@ -925,6 +925,11 @@
   gap: 28px;
   min-height: 76px;
 }
+/* 티켓 페이지: 불러오는 중 · 로그아웃 · 보유 티켓 세 상태가 같은 높이 (로딩 끝날 때 아래가 튀지 않게) */
+.w-card.w-balance {
+  box-sizing: border-box;
+  height: 107px;
+}
 .w-balance > div {
   display: flex;
   flex-direction: column;
@@ -1460,6 +1465,12 @@ button.w-link {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+}
+.w-pay-logo {
+  flex: 0 0 auto;
+  height: 22px;
+  width: auto;
+  display: block;
 }
 .w-pay-hint {
   margin: 10px 0 0;
